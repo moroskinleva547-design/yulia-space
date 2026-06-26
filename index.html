@@ -33,8 +33,10 @@ body {
   color: #f0f0f0;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
-  padding: 0 12px 40px;
+  padding: 0 env(safe-area-inset-right,12px) calc(env(safe-area-inset-bottom,0px) + 40px) env(safe-area-inset-left,12px);
   position: relative;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body::before {
@@ -269,39 +271,55 @@ body::before {
 }
 .poll-btn:active { transform: scale(0.97); background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.3); }
 
-/* ===== POPUP ===== */
+/* ===== POPUP (BOTTOM SHEET) ===== */
 .popup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(0,0,0,0.5);
   display: none;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   z-index: 999;
-  padding: 24px;
+  padding: 0;
 }
 .popup-overlay.open { display: flex; }
+.popup-overlay.open::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 
 .popup {
-  background: linear-gradient(135deg, #12122a, #0a0a1a);
-  border-radius: var(--radius);
-  padding: 32px 24px;
-  max-width: 340px;
+  background: linear-gradient(180deg, #12122a, #0a0a1a);
+  border-radius: 24px 24px 0 0;
+  padding: 32px 24px calc(env(safe-area-inset-bottom,0px) + 24px);
+  max-width: 500px;
   width: 100%;
   text-align: center;
-  border: 1px solid rgba(255,255,255,0.08);
-  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
-  animation: popBounce 0.5s var(--ease-spring) forwards;
-  transform: scale(0.5) translateY(20px);
-  opacity: 0;
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.5);
+  position: relative;
+  z-index: 1;
+  animation: sheetUp 0.45s var(--ease-spring) forwards;
+  transform: translateY(100%);
 }
-.popup-overlay.open .popup { transform: scale(1) translateY(0); opacity: 1; }
-@keyframes popBounce {
-  0% { transform: scale(0.5) translateY(20px); opacity: 0; }
-  70% { transform: scale(1.03) translateY(0); opacity: 1; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+.popup-overlay.open .popup { transform: translateY(0); }
+@keyframes sheetUp {
+  0% { transform: translateY(100%); }
+  70% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+.popup::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  margin: -8px auto 16px;
 }
 .popup h3 {
   font-size: 1.3rem;
@@ -478,6 +496,72 @@ body::before {
 .badge-pink { background: var(--pink); color: #fff; }
 .badge-cyan { background: var(--cyan); color: #000; }
 .badge-purple { background: var(--purple); color: #fff; }
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.2; transform: translateY(0); }
+  50% { opacity: 0.5; transform: translateY(4px); }
+}
+
+.scroll-top {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom,0px) + 20px);
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  border: none;
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(139,92,246,0.3);
+  transition: transform 0.25s var(--ease-spring), opacity 0.3s;
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+.scroll-top.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+.scroll-top:active { transform: scale(0.88); }
+
+.swipe-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan));
+  opacity: 0.3;
+  border-radius: 0 0 3px 3px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-bottom,0px) + 48px);
+  background: rgba(5,5,8,0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 16px env(safe-area-inset-bottom,0px);
+  z-index: 50;
+}
+.bottom-nav span {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
 
 @media (max-width: 420px) {
   .card { padding: 20px 16px 24px; }
@@ -758,6 +842,9 @@ body::before {
     </div>
   </div>
 
+  <!-- SCROLL HINT -->
+  <div style="text-align:center;padding:12px 0 4px;color:rgba(255,255,255,0.2);font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;animation:hintPulse 2s ease-in-out infinite;" id="scrollHint">листай вниз 🌙</div>
+
   <!-- BLOCK B20: Rizz party -->
   <div class="card" data-animate>
     <div class="card-title">🎉 Rizz party invite</div>
@@ -769,6 +856,8 @@ body::before {
     </div>
   </div>
 
+  <button class="scroll-top" id="scrollTopBtn" aria-label="Наверх">↑</button>
+
   <!-- BLOCK 5: TRAP -->
   <div class="card" data-animate>
     <div class="card-title">💰 Финальный опрос на миллион рублей</div>
@@ -778,6 +867,12 @@ body::before {
       <button class="btn btn-purple" style="flex:1;" id="trapHellYes">КОНЕЧНО ДА!</button>
     </div>
   </div>
+</div>
+
+<div class="bottom-nav">
+  <span>🤍 Юля Space</span>
+  <span>✨ 25 блоков</span>
+  <span>🔥 бесконечно</span>
 </div>
 
 <!-- POPUP -->
@@ -968,6 +1063,22 @@ genBtn.addEventListener('click', function() {
   }, 280);
 });
 
+// ===== MOBILE HAPTIC =====
+function haptic() { try { navigator.vibrate(8); } catch(e) {} }
+
+// ===== SCROLL-TO-TOP =====
+const scrollBtn = document.getElementById('scrollTopBtn');
+const scrollHint = document.getElementById('scrollHint');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  scrollBtn.classList.toggle('visible', y > 300);
+  if (scrollHint) scrollHint.style.opacity = y > 100 ? '0' : '';
+}, { passive: true });
+scrollBtn.addEventListener('click', () => {
+  haptic();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
 // ===== SPARKLE BURST =====
 function sparkleBurst(x, y) {
   const c = document.getElementById('confettiContainer');
@@ -988,7 +1099,8 @@ function sparkleBurst(x, y) {
 }
 
 document.addEventListener('click', function(e) {
-  if (e.target.closest('.btn') || e.target.closest('.poll-btn')) {
+  if (e.target.closest('.btn') || e.target.closest('.poll-btn') || e.target.closest('.scanner-area')) {
+    haptic();
     sparkleBurst(e.clientX, e.clientY);
   }
 });
